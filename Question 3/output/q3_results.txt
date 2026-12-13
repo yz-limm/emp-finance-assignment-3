@@ -1,0 +1,142 @@
+EMPIRICAL FINANCE ASSIGNMENT 3 - QUESTION 3
+Data: Treasury_Par_Yield_Curve_2026-09-30.csv | Valuation date: 2026-09-30
+Assumptions: annual compounding, par yields as approximate zero yields,
+instantaneous shocks, fixed face values, no carry/funding P/L.
+Cash and short proceeds are assumed rate-insensitive over the shock.
+The 2026 CSV suffices for the bond-only approach; legacy workbooks unavailable.
+
+========================================================================
+Q3.1 - Treasury yield curve
+========================================================================
+5Y: 5.09%; 20Y: 5.68%; 30Y: 5.64%.
+All three benchmark yields are directly observed.
+10Y-3M slope: +109 bp; 30Y-5Y slope: +55 bp.
+20Y minus 5Y-30Y chord: +26 bp; 30Y-20Y: -4 bp.
+The curve is generally upward-sloping with a mild hump at 20Y and a
+small decline towards 30Y. The 20Y yield is above the 5Y-30Y chord,
+indicating curvature. Expected future rates and term premia may both
+contribute to the positive slope; the curve alone cannot distinguish them.
+
+========================================================================
+Q3.2 - Dollar-duration-neutral hedge
+========================================================================
+ZCB Macaulay duration = T; modified duration = T/(1+y).
+Set V5*D5 + V30*D30 = 0; V5 = -V30*D30/D5.
+D5 = 4.757827; D30 = 28.398334.
+Required 5Y position: USD -59,687,618.33 (short).
+A short 5Y gains when yields rise, offsetting the long 30Y loss
+to first order under a small parallel yield shift.
+ Tenor   Market_value Modified_duration Signed_DV01
+    5Y -59,687,618.33              4.76  -28,398.33
+   20Y           0.00             18.93        0.00
+   30Y  10,000,000.00             28.40   28,398.33
+Net dollar duration = USD 0.00.
+Gross bond exposure = USD 69,687,618.33.
+
+========================================================================
+Q3.3 - Exact repricing versus duration approximation
+========================================================================
+Exact: V_new = V*((1+y)/(1+y+dy))^T; P/L = V_new - V.
+First order: sum(-V*Dmod*dy). All P/L values are in USD.
+         Scenario       P_L_5Y       P_L_30Y         Exact         First
+ Parallel +100 bp 2,760,531.09 -2,462,146.65    298,384.44          0.00
+  Bear steepening 1,399,872.42 -3,449,076.70 -2,049,204.27 -2,839,833.40
+  Bear flattening 4,083,251.59 -1,320,808.37  2,762,443.22  2,839,833.40
+Parallel: first-order exposures cancel; exact P/L is nonzero.
+Steepening: the 30Y loss dominates as the long yield rises more.
+Flattening: the 5Y short gain dominates as the short yield rises more.
+The baseline hedge is level-neutral, not slope-neutral.
+
+========================================================================
+Q3.4 - Convexity and second-order approximation
+========================================================================
+Convexity = (1/P)*d^2P/dy^2 = T*(T+1)/(1+y)^2 for an annual ZCB.
+Second order = sum(V*(-Dmod*dy + 0.5*C*dy^2)).
+5Y convexity = 27.164297; 30Y convexity = 833.347551.
+Net signed dollar convexity: USD 6,712,103,316.96.
+         Scenario         Exact         First        Second Error_first Error_second
+ Parallel +100 bp    298,384.44          0.00    335,605.17  298,384.44    37,220.73
+  Bear steepening -2,049,204.27 -2,839,833.40 -1,922,584.55  790,629.12   126,619.72
+  Bear flattening  2,762,443.22  2,839,833.40  2,761,597.47   77,390.18       845.75
+The long 30Y has more dollar convexity than the short 5Y. Net
+convexity is positive, so the large parallel increase produces a gain
+despite zero first-order P/L. The second-order approximation improves
+accuracy; higher-order effects still remain.
+
+========================================================================
+Q3.5 - AI-proposed revised hedge
+========================================================================
+AI proposal: keep the $10m long 30Y, add a 20Y ZCB and adjust the 5Y.
+Use bonds rather than an option overlay because appropriate bond-option
+volatility and pricing inputs are not supplied. Equity-option inputs do
+not provide a defensible bond-option valuation.
+Assume linear interpolation of scenario shocks: dy(T) = L + S*x(T),
+where x(T) = (T-5)/25. This assumption sets the 20Y shocks.
+         Scenario  BP_5Y BP_20Y BP_30Y
+ Parallel +100 bp 100.00 100.00 100.00
+  Bear steepening  50.00 110.00 150.00
+  Bear flattening 150.00  90.00  50.00
+Full factor neutrality requires sum(V*D) = 0 and sum(V*D*x) = 0.
+Full factor hedge (5Y, 20Y, 30Y): USD 39,791,745.55; -25,009,466.11; 10,000,000.00.
+Exact repricing of the full factor hedge still leaves nonlinear residuals.
+Let V(a) = (1-a)*V_base + a*V_full, with 0 <= a <= 1.
+Constraints: keep 30Y fixed, 20Y short or zero, 5Y long or short,
+zero first-order level exposure and gross bond exposure <= $80m.
+The cap and interpolation rule are assumed modelling constraints.
+Objective: maximise the minimum exact gross P/L across all three scenarios.
+Optimal a = 0.885101 (88.51% of the move to full neutrality).
+ Tenor    Baseline_MV     Revised_MV   Revised_face
+    5Y -59,687,618.33  28,361,678.71  36,352,885.88
+   20Y           0.00 -22,135,906.63 -66,827,221.77
+   30Y  10,000,000.00  10,000,000.00  51,862,300.36
+Revised gross exposure: USD 60,497,585.34.
+Revised level dollar duration: USD 0.00.
+Slope dollar duration: USD 283,983,339.64 -> 32,629,365.80.
+Slope exposure reduction: 88.51%.
+         Scenario      Baseline Full_factor    Revised
+ Parallel +100 bp    298,384.44   -8,770.83  26,520.97
+  Bear steepening -2,049,204.27  295,980.00  26,520.97
+  Bear flattening  2,762,443.22 -141,466.70 192,189.28
+Worst baseline P/L: USD -2,049,204.27; worst revised: USD 26,520.97.
+The 20Y short gains when rates rise; the 5Y long offsets excess negative
+level duration. All three revised scenario P/L values are positive in
+the supplied data. The revised hedge removes the steepening loss but
+sacrifices gains in the other scenarios. It reduces downside risk and
+P/L dispersion rather than improving raw profit in every scenario.
+Results depend on the specified shocks and assumed interpolation.
+
+========================================================================
+Q3.6 - Transaction costs and independent-method verification
+========================================================================
+Assume one-way costs of 1 bp (5Y), 3 bp (20Y), 5 bp (30Y).
+Adjustment cost = sum(cost_rate * absolute change in market value).
+ Tenor       Trade_MV Cost_bp Cost_USD
+    5Y  88,049,297.04    1.00 8,804.93
+   20Y -22,135,906.63    3.00 6,640.77
+   30Y           0.00    5.00     0.00
+Total one-off hedge adjustment cost: USD 15,445.70.
+         Scenario      Baseline Revised_gross Revised_net
+ Parallel +100 bp    298,384.44     26,520.97   11,075.27
+  Bear steepening -2,049,204.27     26,520.97   11,075.27
+  Bear flattening  2,762,443.22    192,189.28  176,743.58
+Worst revised net P/L: USD 11,075.27.
+Worst-case improvement after costs: USD 2,060,279.54.
+The existing hedge is the comparison point; its initial cost is sunk.
+The 5Y trade covers the old short and establishes a long. The 30Y
+holding is unchanged, so no 30Y adjustment cost is incurred.
+Under the stated downside-risk objective, the improved protection
+justifies the assumed cost. Funding, margin, short availability, liquidity,
+unmodelled curve curvature and falling-rate shocks remain risks.
+Additional out-of-design stress test: reverse all three rate shocks.
+                 Scenario Revised_gross
+ Reverse Parallel +100 bp     54,892.30
+  Reverse Bear steepening    889,425.55
+  Reverse Bear flattening   -486,284.80
+Verification of AI-generated Q3.2 hedge:
+Direct: -10m*6*(1+0.0509)/(1+0.0564) = USD -59,687,618.33.
+Central difference (plus/minus 1 bp): USD -59,687,702.97.
+Relative difference: 0.000142%. Both methods agree.
+Group members should independently repeat the direct calculation with
+a calculator before submission. AI checks are not student verification.
+AI disclosure: ChatGPT assisted with hedge design, implementation and
+interpretation; all cost rates and hedge constraints are assumptions.
