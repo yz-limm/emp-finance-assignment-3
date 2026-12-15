@@ -1,0 +1,31 @@
+=== Purchase, 30 Jun 2011 ===
+30-yr yield           y0 = 4.380%
+Price per $1 face     P0 = exp(-0.0438 x 30) = 0.26874
+Face value bought        = 1000 / 0.26874 = $3,721.03
+
+Remaining maturity on 30 Sep: T1 = 29.75 years
+
+=== Realized Sep-30 curve ===
+Interpolated yield y1 = 2.66 + (2.90-2.66) x 9.75/10 = 2.8940%
+Price per $1 face  P1 = exp(-0.02894 x 29.75) = 0.42275
+Position value        = 3,721.03 x 0.42275 = $1,573.08
+Profit / loss         = $573.08  (+57.3%)
+
+=== Sep-30 curve + 2pp ===
+Interpolated yield y1 = 4.66 + (4.90-4.66) x 9.75/10 = 4.8940%
+Price per $1 face  P1 = exp(-0.04894 x 29.75) = 0.23318
+Position value        = 3,721.03 x 0.23318 = $867.65
+Profit / loss         = $-132.35  (-13.2%)
+
+=== Duration check (scenario 2) ===
+Duration of ZCB          D = 29.75 years  -> ~30% price change per 1pp
+Yield change vs purchase dy = 4.894% - 4.38% = +0.514pp
+Price effect   -D x dy      = -15.29%
+Carry (3m at 4.38%)         = +1.09%
+Approx return exp(sum)-1    = -13.23%
+Value ratio scen2/scen1     = exp(-0.02 x 29.75) = 0.552
+
+=== Robustness: compounding convention ===
+continuous  : realized  +573.08   +2pp  -132.35
+semi-annual : realized  +560.53   +2pp  -129.44
+annual      : realized  +548.51   +2pp  -126.65
